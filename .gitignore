@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Data (Large files)
+raw_videos/
+raw_audio/
+*.mp4
+*.wav
+*.json
+!final_dataset/*.jsonl
+
+# ML
+*.pt
+*.bin
+*.safetensors
+training/outputs/
+
+# OS
+.DS_Store

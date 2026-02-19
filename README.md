@@ -1,0 +1,62 @@
+# ImpressGPT: Dating Advice AI Fine-Tuning Pipeline
+
+This project aims to build a specialized Dating Advice AI using QLoRA fine-tuning on LLaMA-3, trained on conversational Hinglish data extracted and synthesized from Instagram influencer content.
+
+## 🔁 High-Level Flow
+
+1.  **Instagram Videos** → Download reels/videos (temporarily).
+2.  **Audio Extraction** → Extract high-quality mono audio and delete video to save space.
+3.  **Speech → Text** → Transcribe using GCP Speech-to-Text v2 (Chirp 3).
+4.  **Text Cleaning & Normalization** → Clean transcripts with Gemini 1.5 Pro.
+5.  **Synthetic User–Assistant Generation** → Convert advice into Q&A pairs using Gemini.
+6.  **Quality Filtering** → Filter for safety and quality.
+7.  **QLoRA Fine-Tuning** → Fine-tune LLaMA-3-8B/13B on Vertex AI or local GPUs.
+8.  **Evaluation** → Qualitative and regression testing.
+9.  **Vertex AI Deployment** → Deploy as a scalable endpoint.
+
+## 📂 Project Structure
+
+- `raw_videos/`: Stored `.mp4` / `.reel` files from Instaloader.
+- `raw_audio/`: Extracted `.wav` files (16kHz, mono).
+- `transcripts/`: Raw JSON/Text outputs from GCP STT.
+- `cleaned_text/`: Refined advice paragraphs.
+- `synthetic_pairs/`: Generated JSONL datasets.
+- `final_dataset/`: Quality-filtered and balanced training data.
+- `training/`: Fine-tuning scripts and LoRA adapters.
+- `evaluation/`: Test prompts and model comparison results.
+- `scripts/`: Utility scripts for each phase of the pipeline.
+
+## 🛠️ Setup
+
+1.  **Environment**:
+    ```bash
+    python -m venv venv
+    source venv/bin/activate
+    pip install -r requirements.txt
+    ```
+
+2.  **GCP Setup**:
+    - Enable Vertex AI API.
+    - Enable Speech-to-Text API.
+    - Setup Google Cloud Storage buckets.
+
+3.  **Tools**:
+    - `instaloader` for video ingestion.
+    - `ffmpeg` for audio processing.
+    - `transformers`, `peft`, `bitsandbytes` for ML.
+
+## 🚀 Usage
+
+### Step 1: Ingestion & Transcription
+Run the main pipeline to download influencer content and get raw transcripts.
+```bash
+python run_pipeline.py
+```
+*Note: This script automatically handles video-to-audio extraction and cleans up temporary video/audio files locally and in GCS.*
+
+### Step 2: Cleaning & Hinglish Conversion
+Run the cleaning script to process raw transcripts into clean, Roman-script Hinglish using Gemini 2.0 Flash.
+```bash
+python scripts/clean_and_chunk.py
+```
+*Output: Cleaned text files in `cleaned_text/` folder.*

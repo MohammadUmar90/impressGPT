@@ -1,0 +1,27 @@
+# Machine Learning & AI
+transformers
+peft
+bitsandbytes
+accelerate
+datasets
+torch
+sentencepiece
+
+# GCP SDKs
+google-cloud-speech
+google-cloud-aiplatform
+google-cloud-storage
+google-genai
+
+# Data Processing & Scrapers
+instaloader
+ffmpeg-python
+pydantic
+python-dotenv
+pandas
+tqdm
+
+# Development
+pytest
+black
+ipykernel
