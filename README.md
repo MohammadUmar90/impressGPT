@@ -66,4 +66,11 @@ Convert the advice paragraphs into Instruction/Response pairs for model training
 python scripts/generate_synthetic.py
 ```
 *Output: `synthetic_pairs/dataset.jsonl`*
+
+### Step 4: Quality Filtering & Safety
+Filter the generated pairs for safety, healthy advice, and high-quality Hinglish.
+```bash
+python scripts/quality_filter.py
+```
+*Output: `final_dataset/train.jsonl`*
 *Output: Cleaned text files in `cleaned_text/` folder.*
