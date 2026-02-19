@@ -59,4 +59,11 @@ Run the cleaning script to process raw transcripts into clean, Roman-script Hing
 ```bash
 python scripts/clean_and_chunk.py
 ```
+
+### Step 3: Synthetic Q&A Generation
+Convert the advice paragraphs into Instruction/Response pairs for model training.
+```bash
+python scripts/generate_synthetic.py
+```
+*Output: `synthetic_pairs/dataset.jsonl`*
 *Output: Cleaned text files in `cleaned_text/` folder.*
