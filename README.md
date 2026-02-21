@@ -73,4 +73,33 @@ Filter the generated pairs for safety, healthy advice, and high-quality Hinglish
 python scripts/quality_filter.py
 ```
 *Output: `final_dataset/train.jsonl`*
+
+### Step 5: Vertex AI Training (GCP)
+Fine-tune LLaMA-3-8B-Instruct using QLoRA on a Google Cloud GPU.
+
+1. **Upload Dataset to GCS**:
+   ```bash
+   python scripts/upload_to_gcs.py
+   ```
+2. **Launch Training Job**:
+   ```bash
+   python scripts/launch_vertex_training.py
+   ```
+   *This uses an L4 GPU (g2-standard-4) on Vertex AI. The adapters will be saved to your GCS bucket.*
+
+### Step 6: Evaluation
+Test the fine-tuned model against typical dating scenarios.
+```bash
+python scripts/evaluate_model.py
+```
+
+### Step 7: Deployment
+Deploy your fine-tuned model as a scalable endpoint on Vertex AI.
+```bash
+python scripts/deploy_to_vertex.py
+```
+
+## 🧠 System Guardrails
+The final model is guided by a system prompt to ensure safe and healthy advice:
+> "You are a respectful dating coach. You encourage confidence and consent. You speak Hinglish casually. You never manipulate or pressure."
 *Output: Cleaned text files in `cleaned_text/` folder.*
