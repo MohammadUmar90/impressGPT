@@ -10,14 +10,14 @@ raw_videos/
 raw_audio/
 *.mp4
 *.wav
-*.json
 !final_dataset/*.jsonl
 
 # ML
 *.pt
 *.bin
-*.safetensors
 training/outputs/
+transcripts/
+inlaid-antler-437713-r1-680aef8914b2.json
 
 # OS
 .DS_Store

@@ -12,16 +12,28 @@ def run_inference(prompt, model, tokenizer):
     """
     formatted_prompt = f"<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\n{prompt}<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
     
-    inputs = tokenizer(formatted_prompt, return_tensors="pt").to("cuda" if torch.cuda.is_available() else "cpu")
+    # Correctly identify device (CUDA, MPS, or CPU)
+    if torch.cuda.is_available():
+        device = "cuda"
+    elif torch.backends.mps.is_available():
+        device = "mps"
+    else:
+        device = "cpu"
+        
+    inputs = tokenizer(formatted_prompt, return_tensors="pt").to(device)
     
-    outputs = model.generate(
-        **inputs,
-        max_new_tokens=256,
-        do_sample=True,
-        temperature=0.7,
-        top_p=0.9,
-        pad_token_id=tokenizer.eos_token_id
-    )
+    # For MPS, sometimes we need to ensure the model is on the same device
+    # Although evaluate_dating_gpt already does model.to(device)
+    
+    with torch.no_grad():
+        outputs = model.generate(
+            **inputs,
+            max_new_tokens=256,
+            do_sample=True,
+            temperature=0.7,
+            top_p=0.9,
+            pad_token_id=tokenizer.eos_token_id
+        )
     
     response = tokenizer.decode(outputs[0], skip_special_tokens=True)
     return response.split("assistant\n\n")[-1]
