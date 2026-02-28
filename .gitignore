@@ -10,14 +10,19 @@ raw_videos/
 raw_audio/
 *.mp4
 *.wav
-!final_dataset/*.jsonl
 
-# ML
+# ML Models & Weights (never push these)
+merged_model/
+merged_model.gguf
+impressGPTmodel/
+impressGPTmodel_adapter/
+*.gguf
+*.safetensors
 *.pt
 *.bin
 training/outputs/
+
+# Other
 transcripts/
 inlaid-antler-437713-r1-680aef8914b2.json
-
-# OS
 .DS_Store
