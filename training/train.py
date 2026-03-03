@@ -89,9 +89,9 @@ if __name__ == "__main__":
     # ---------------------------------------------------------
     lora_config = LoraConfig(
         r=16,
-        lora_alpha=32,
-        lora_dropout=0.05,
-        target_modules=["q_proj", "v_proj"],
+        lora_alpha=32, # Revert to standard alpha (64 was unstable)
+        lora_dropout=0.1, # Keep higher dropout
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
         bias="none",
         task_type="CAUSAL_LM",
     )
@@ -112,20 +112,20 @@ if __name__ == "__main__":
     # ---------------------------------------------------------
     training_args = SFTConfig(
         output_dir=OUTPUT_DIR,
-        num_train_epochs=3,
+        num_train_epochs=3, # Increase epochs (learning rate is lower)
         per_device_train_batch_size=1,
         gradient_accumulation_steps=8,
         optim="adamw_8bit",
-        save_steps=25,
+        save_steps=50,
         logging_steps=1,
-        learning_rate=2e-4,
+        learning_rate=5e-5, # Lower learning rate (Run 1's 2e-4 was too high, Run 2's 5e-5 but 1 epoch was too short)
         weight_decay=0.01,
         fp16=True,
         bf16=False,
-        max_grad_norm=0.3,
+        max_grad_norm=0.5,
         warmup_ratio=0.1,
         group_by_length=True,
-        lr_scheduler_type="linear",
+        lr_scheduler_type="cosine",
         dataset_text_field="text",
         max_length=MAX_SEQ_LENGTH,
         packing=False,
