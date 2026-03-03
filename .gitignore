@@ -14,7 +14,7 @@ raw_audio/
 # ML Models & Weights (never push these)
 merged_model/
 merged_model.gguf
-impressGPTmodel/
+# impressGPTmodel/
 impressGPTmodel_adapter/
 *.gguf
 *.safetensors
