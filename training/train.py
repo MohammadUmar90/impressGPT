@@ -15,7 +15,7 @@ from trl import SFTTrainer, SFTConfig
 MODEL_ID = "Qwen/Qwen2.5-3B-Instruct"
 DATASET_PATH = "final_dataset/dataset.jsonl"
 OUTPUT_DIR = "impressGPTmodel_adapter"
-MAX_SEQ_LENGTH = 512
+MAX_SEQ_LENGTH = 1024
 
 SYSTEM_PROMPT = (
     "You are ImpressGPT, a cool and friendly dating and relationship expert "
@@ -62,7 +62,7 @@ if __name__ == "__main__":
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_compute_dtype=torch.bfloat16, # Optimized for RTX 3060
         bnb_4bit_use_double_quant=True,
     )
 
@@ -79,7 +79,7 @@ if __name__ == "__main__":
         MODEL_ID,
         quantization_config=bnb_config,
         device_map="auto",
-        dtype=torch.float16,
+        dtype=torch.bfloat16, # Optimized for RTX 3060
     )
 
     model = prepare_model_for_kbit_training(model)
@@ -89,9 +89,9 @@ if __name__ == "__main__":
     # ---------------------------------------------------------
     lora_config = LoraConfig(
         r=16,
-        lora_alpha=32, # Revert to standard alpha (64 was unstable)
-        lora_dropout=0.1, # Keep higher dropout
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        lora_alpha=32,
+        lora_dropout=0.1,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"], # Target ALL linear layers for better quality
         bias="none",
         task_type="CAUSAL_LM",
     )
@@ -112,16 +112,16 @@ if __name__ == "__main__":
     # ---------------------------------------------------------
     training_args = SFTConfig(
         output_dir=OUTPUT_DIR,
-        num_train_epochs=3, # Increase epochs (learning rate is lower)
-        per_device_train_batch_size=1,
-        gradient_accumulation_steps=8,
+        num_train_epochs=3,
+        per_device_train_batch_size=4, # Increase batch size for 12GB VRAM
+        gradient_accumulation_steps=4, # 4 * 4 = 16 effective batch size
         optim="adamw_8bit",
         save_steps=50,
         logging_steps=1,
-        learning_rate=5e-5, # Lower learning rate (Run 1's 2e-4 was too high, Run 2's 5e-5 but 1 epoch was too short)
+        learning_rate=5e-5,
         weight_decay=0.01,
-        fp16=True,
-        bf16=False,
+        fp16=False, # Use BF16 on RTX 3060
+        bf16=True, # Use BF16 on RTX 3060
         max_grad_norm=0.5,
         warmup_ratio=0.1,
         group_by_length=True,
