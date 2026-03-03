@@ -1,5 +1,5 @@
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import PeftModel
 import os
 
@@ -30,10 +30,11 @@ def run_inference(prompt, model, tokenizer):
             do_sample=True,
             temperature=0.7,
             top_p=0.9,
+            repetition_penalty=1.1,
             pad_token_id=tokenizer.eos_token_id,
         )
 
-    generated_ids = outputs[0][inputs.input_ids.shape[1] :]
+    generated_ids = outputs[0][inputs.input_ids.shape[1]:]
     return tokenizer.decode(generated_ids, skip_special_tokens=True)
 
 
@@ -42,38 +43,37 @@ def evaluate():
     adapter_dir = "impressGPTmodel_adapter"
     base_model_id = "Qwen/Qwen2.5-3B-Instruct"
 
-    # Device setup
-    if torch.cuda.is_available():
-        dtype = torch.float16
-        print(f"GPU: {torch.cuda.get_device_name(0)}")
-    else:
-        dtype = torch.float32
-        print("No GPU detected, using CPU (slow).")
+    if not torch.cuda.is_available():
+        print("No GPU detected. Evaluation requires a GPU.")
+        return
 
-    # Prefer merged model, then adapter, else error
+    print(f"GPU: {torch.cuda.get_device_name(0)}")
+
+    # 4-bit quantization (must match training config)
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_use_double_quant=True,
+    )
+
     if os.path.exists(merged_dir):
         print(f"Loading merged model from '{merged_dir}'...")
         tokenizer = AutoTokenizer.from_pretrained(merged_dir)
         model = AutoModelForCausalLM.from_pretrained(
             merged_dir,
-            torch_dtype=dtype,
+            quantization_config=bnb_config,
             device_map="auto",
-            low_cpu_mem_usage=True,
-            offload_folder="offload",
         )
     elif os.path.exists(adapter_dir):
-        print(f"Loading base + adapter...")
+        print("Loading base model (4-bit) + LoRA adapter...")
         tokenizer = AutoTokenizer.from_pretrained(base_model_id)
         base_model = AutoModelForCausalLM.from_pretrained(
             base_model_id,
-            torch_dtype=dtype,
+            quantization_config=bnb_config,
             device_map="auto",
-            low_cpu_mem_usage=True,
-            offload_folder="offload",
         )
-        model = PeftModel.from_pretrained(
-            base_model, adapter_dir, offload_folder="offload"
-        )
+        model = PeftModel.from_pretrained(base_model, adapter_dir)
     else:
         print("No model found. Run train.py first.")
         return
