@@ -26,3 +26,5 @@ training/outputs/
 transcripts/
 inlaid-antler-437713-r1-680aef8914b2.json
 .DS_Store
+
+/myenv
