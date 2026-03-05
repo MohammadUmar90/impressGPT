@@ -8,6 +8,9 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from datasets import load_dataset
 from trl import SFTTrainer, SFTConfig
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ---------------------------------------------------------
 # 1. Configuration
@@ -113,18 +116,17 @@ if __name__ == "__main__":
     training_args = SFTConfig(
         output_dir=OUTPUT_DIR,
         num_train_epochs=3,
-        per_device_train_batch_size=4, # Increase batch size for 12GB VRAM
-        gradient_accumulation_steps=4, # 4 * 4 = 16 effective batch size
+        per_device_train_batch_size=4,
+        gradient_accumulation_steps=4,
         optim="adamw_8bit",
         save_steps=50,
         logging_steps=1,
         learning_rate=5e-5,
         weight_decay=0.01,
-        fp16=False, # Use BF16 on RTX 3060
-        bf16=True, # Use BF16 on RTX 3060
+        fp16=False,
+        bf16=True,
         max_grad_norm=0.5,
         warmup_ratio=0.1,
-        group_by_length=True,
         lr_scheduler_type="cosine",
         dataset_text_field="text",
         max_length=MAX_SEQ_LENGTH,
