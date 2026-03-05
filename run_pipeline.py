@@ -6,20 +6,19 @@ from scripts.download_videos import download_influencer_reels
 from scripts.extract_audio import extract_audio
 from scripts.transcribe import transcribe_audio
 
-# Load environment variables from .env
+
 load_dotenv()
 
 def run_ingestion_pipeline(profile_handle, start_date):
     """
     Orchestrates the flow from Instagram download to Transcription.
     """
-    # Ensure directories exist
+    
     for d in ["raw_videos", "raw_audio", "transcripts"]:
         os.makedirs(d, exist_ok=True)
 
     print(f"--- Starting Pipeline for {profile_handle} since {start_date} ---")
     
-    # 1. Download videos (they go into raw_videos/)
     download_influencer_reels(profile_handle, start_date)
     
     # 2. Process each video one by one
