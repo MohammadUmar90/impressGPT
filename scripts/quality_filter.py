@@ -60,7 +60,7 @@ def is_safe_and_high_quality(instruction, response, max_retries=5):
                 return False
     return False
 
-def filter_dataset(input_file="synthetic_pairs/dataset.jsonl", output_file="final_dataset/train.jsonl"):
+def filter_dataset(input_file="synthetic_pairs/dataset.jsonl", output_file="final_dataset/dataset.jsonl"):
     """
     Filters the synthetic dataset for quality and safety.
     """
